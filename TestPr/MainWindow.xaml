@@ -1,0 +1,178 @@
+﻿<Window x:Class="TestPr.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TestPr"
+        xmlns:vm="clr-namespace:TestPr.ViewModels"
+        xmlns:conv="clr-namespace:TestPr.Converters"
+        mc:Ignorable="d"
+        WindowState="Maximized"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        Title="MainWindow" Height="450" Width="800">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+        <conv:BoolToForegroundConverter x:Key="BoolToForegroundConverter"/>
+        <conv:SmileyToBrushConverter x:Key="SmileyToBrushConverter"/>
+    </Window.Resources>
+
+    <Window.Background>
+        <ImageBrush ImageSource="/Images/pngtree_emoji_smiley_paper_cute_watercolor_yellow_green_background.jpg" />
+    </Window.Background>
+    
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Основная область (левая) -->
+        <Grid Grid.Column="0" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Верхняя панель: Выход | Месяц/год + стрелки | Статистика -->
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Кнопка выхода -->
+                <Button Grid.Column="0" Content="✕ Выход" FontSize="16" Width="80" Height="40"
+                        Background="Transparent" Foreground="Black" BorderThickness="0"
+                        Click="CloseButton_Click" VerticalAlignment="Center"/>
+
+                <!-- Переключатель месяцев -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="◀" FontSize="20" Width="40" Height="40"
+                            Command="{Binding PreviousMonthCommand}"
+                            Background="Transparent" Foreground="Black" BorderThickness="0"/>
+                    <TextBlock Text="{Binding CurrentMonth, StringFormat='{}{0:MMMM yyyy}'}"
+                               FontSize="28" FontWeight="Bold" Foreground="Black"
+                               VerticalAlignment="Center" Margin="20,0"/>
+                    <Button Content="▶" FontSize="20" Width="40" Height="40"
+                            Command="{Binding NextMonthCommand}"
+                            Background="Transparent" Foreground="Black" BorderThickness="0" Click="Button_Click"/>
+                </StackPanel>
+
+                <!-- Кнопка статистики -->
+                <Button Grid.Column="2" Content="📊 Статистика" FontSize="16" Width="110" Height="40"
+                        Background="Transparent" Foreground="Black" BorderThickness="0"
+                        Command="{Binding ShowStatsCommand}" VerticalAlignment="Center"/>
+            </Grid>
+
+            <!-- Дни недели -->
+            <UniformGrid Grid.Row="1" Rows="1" Columns="7" Margin="0,0,0,5">
+                <TextBlock Text="Пн" HorizontalAlignment="Center" Foreground="Black" FontWeight="Bold"/>
+                <TextBlock Text="Вт" HorizontalAlignment="Center" Foreground="Black" FontWeight="Bold"/>
+                <TextBlock Text="Ср" HorizontalAlignment="Center" Foreground="Black" FontWeight="Bold"/>
+                <TextBlock Text="Чт" HorizontalAlignment="Center" Foreground="Black" FontWeight="Bold"/>
+                <TextBlock Text="Пт" HorizontalAlignment="Center" Foreground="Black" FontWeight="Bold"/>
+                <TextBlock Text="Сб" HorizontalAlignment="Center" Foreground="Black" FontWeight="Bold"/>
+                <TextBlock Text="Вс" HorizontalAlignment="Center" Foreground="Black" FontWeight="Bold"/>
+            </UniformGrid>
+
+            <!-- Сетка дней -->
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Days}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="7"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button
+                            Content="{Binding DayNumber}"
+                            Background="{Binding Background}"
+                            IsEnabled="{Binding IsEnabled}"
+                            Command="{Binding DataContext.SelectDayCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding}"
+                            FontSize="16" FontWeight="SemiBold"
+                            Foreground="{Binding IsCurrentMonth, Converter={StaticResource BoolToForegroundConverter}}"
+                            Margin="2"
+                            BorderThickness="1" BorderBrush="Gray">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BorderBrush" Value="White"/>
+                                            <Setter Property="BorderThickness" Value="2"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+
+        <!-- Правая боковая панель -->
+        <Border Grid.Column="1" Background="#FF3E3E42" Width="320"
+                Visibility="{Binding IsPanelOpen, Converter={StaticResource BoolToVisConverter}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Кнопка закрытия панели -->
+                <Button Grid.Row="0" Content="✕" FontSize="18" Width="30" Height="30"
+                        HorizontalAlignment="Right" Margin="10"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        Command="{Binding ClosePanelCommand}"/>
+
+                <!-- Содержимое панели -->
+                <StackPanel Grid.Row="1" Margin="15">
+                    <TextBlock Text="Заметка на день:" FontSize="18" Foreground="White" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding SelectedDay.Date, StringFormat='{}{0:dd MMMM yyyy}'}"
+                               FontSize="16" Foreground="LightGray" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Настроение:" Foreground="White" Margin="0,0,0,5"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button Content="😊" FontSize="24" Width="50" Height="50" Margin="3"
+                                Command="{Binding SetSmileyCommand}" CommandParameter="happy"
+                                Background="{Binding SelectedDay.Smiley, Converter={StaticResource SmileyToBrushConverter}, ConverterParameter=happy}"
+                                BorderThickness="0"/>
+                        <Button Content="😢" FontSize="24" Width="50" Height="50" Margin="3"
+                                Command="{Binding SetSmileyCommand}" CommandParameter="sad"
+                                Background="{Binding SelectedDay.Smiley, Converter={StaticResource SmileyToBrushConverter}, ConverterParameter=sad}"
+                                BorderThickness="0"/>
+                        <Button Content="😡" FontSize="24" Width="50" Height="50" Margin="3"
+                                Command="{Binding SetSmileyCommand}" CommandParameter="angry"
+                                Background="{Binding SelectedDay.Smiley, Converter={StaticResource SmileyToBrushConverter}, ConverterParameter=angry}"
+                                BorderThickness="0"/>
+                        <Button Content="😐" FontSize="24" Width="50" Height="50" Margin="3"
+                                Command="{Binding SetSmileyCommand}" CommandParameter="neutral"
+                                Background="{Binding SelectedDay.Smiley, Converter={StaticResource SmileyToBrushConverter}, ConverterParameter=neutral}"
+                                BorderThickness="0"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Заметка:" Foreground="White" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding SelectedDay.Note, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap" Height="200"
+                             VerticalScrollBarVisibility="Auto"
+                             Background="#FF555558" Foreground="White" BorderThickness="0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

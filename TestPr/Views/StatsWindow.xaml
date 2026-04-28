@@ -1,0 +1,27 @@
+﻿<Window x:Class="TestPr.Views.StatsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TestPr.Views"
+        mc:Ignorable="d"
+        Title="Статистика настроений" SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Background="#FF2D2D30">
+    <StackPanel Margin="20">
+        <TextBlock Text="{Binding Month, StringFormat='Статистика за {0:MMMM yyyy}'}"
+                   FontSize="18" Foreground="White" Margin="0,0,0,15"/>
+        <TextBlock Foreground="White" FontSize="14">
+            <Run Text="😊 Радостные: "/><Run Text="{Binding Happy}"/>
+        </TextBlock>
+        <TextBlock Foreground="White" FontSize="14">
+            <Run Text="😢 Грустные: "/><Run Text="{Binding Sad}"/>
+        </TextBlock>
+        <TextBlock Foreground="White" FontSize="14">
+            <Run Text="😡 Злые: "/><Run Text="{Binding Angry}"/>
+        </TextBlock>
+        <TextBlock Foreground="White" FontSize="14">
+            <Run Text="😐 Нейтральные: "/><Run Text="{Binding Neutral}"/>
+        </TextBlock>
+    </StackPanel>
+</Window>
