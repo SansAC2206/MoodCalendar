@@ -33,6 +33,10 @@ namespace TestPr.ViewModels
         [ObservableProperty]
         private bool _isPanelOpen;
 
+        private const int daysInWeek = 7;
+        private const int calendarWeeks = 6;
+        private const int totalCalendarCells = daysInWeek * calendarWeeks;
+
         public MainViewModel(int userId, string username = null)
         {
             _notesService = new NotesService(userId);
@@ -155,10 +159,10 @@ namespace TestPr.ViewModels
         {
             Days.Clear();
             DateTime firstDay = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
-            int offset = ((int)firstDay.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+            int offset = ((int)firstDay.DayOfWeek - (int)DayOfWeek.Monday + daysInWeek) % daysInWeek;
             DateTime startDate = firstDay.AddDays(-offset);
 
-            for (int i = 0; i < 42; i++)
+            for (int i = 0; i < totalCalendarCells; i++)
             {
                 DateTime date = startDate.AddDays(i);
                 bool isCurrentMonth = date.Year == CurrentMonth.Year && date.Month == CurrentMonth.Month;

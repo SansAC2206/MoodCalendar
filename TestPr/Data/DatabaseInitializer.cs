@@ -11,10 +11,12 @@ namespace TestPr.Data
     class DatabaseInitializer
     {
         private static string MasterConnectionString =>
-            "Server=localhost,1433;Database=master;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True";
+            ConfigurationManager.ConnectionStrings["MasterConnection"]?.ConnectionString
+            ?? throw new ConfigurationErrorsException("Строка подключения MasterConnection не найдена");
 
         private static string AppConnectionString =>
-            "Server=localhost,1433;Database=MoodCalendar;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True";
+            ConfigurationManager.ConnectionStrings["AppConnection"]?.ConnectionString
+            ?? throw new ConfigurationErrorsException("Строка подключения AppConnection не найдена");
 
         public static void Initialize()
         {

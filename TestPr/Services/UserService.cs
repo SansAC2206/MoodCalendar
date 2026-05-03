@@ -16,7 +16,7 @@ namespace TestPr.Services
     {
         public int? Register(string login, string password)
         {
-            string hash = ComputeHash(login, password);
+            string hash = ComputeHash(password);
             using (var conn = DatabaseInitializer.CreateConnection())
             {
                 conn.Open();
@@ -42,7 +42,7 @@ namespace TestPr.Services
 
         public int? Authenticate(string login, string password)
         {
-            string hash = ComputeHash(login, password);
+            string hash = ComputeHash(password);
             using (var conn = DatabaseInitializer.CreateConnection())
             {
                 conn.Open();
@@ -57,10 +57,10 @@ namespace TestPr.Services
             }
         }
 
-        public static string ComputeHash(string login, string password)
+        public static string ComputeHash(string password)
         {
             using var sha = SHA256.Create();
-            var bytes = Encoding.UTF8.GetBytes(login + password);
+            var bytes = Encoding.UTF8.GetBytes(password);
             var hash = sha.ComputeHash(bytes);
             return Convert.ToBase64String(hash);
         }
